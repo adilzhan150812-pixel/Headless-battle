@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<title>HEADLESS BATTLE</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#090909;--panel:#151515;--panel2:#1d1d1d;--red:#ef2525;--muted:#969696;--line:#292929}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+.app{max-width:520px;margin:auto;min-height:100vh;padding:18px 16px 100px}
+header{display:flex;align-items:center;justify-content:space-between;margin:8px 0 20px}
+.logo{font-weight:1000;letter-spacing:1.5px;font-size:21px}.logo span{color:var(--red)}
+.balance{background:#1a1a1a;border:1px solid #333;border-radius:22px;padding:9px 13px;font-weight:800}
+.hero{background:radial-gradient(circle at 80% 15%,#5d1010 0,#241010 34%,#171111 70%);border:1px solid #552020;border-radius:20px;padding:20px;min-height:150px;position:relative;overflow:hidden}
+.hero:after{content:"HB";position:absolute;right:12px;bottom:-26px;font-size:110px;font-weight:1000;color:#ffffff0b}
+.eyebrow{font-size:11px;color:#ff7777;letter-spacing:2px;font-weight:800}.hero h1{font-size:26px;line-height:1.1;margin:9px 0}.hero p{color:#d0baba;margin:0;max-width:240px;font-size:13px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:23px 0 12px}.section-head h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:13px}.stat,.tile,.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px}.stat strong{display:block;font-size:19px}.stat small{color:var(--muted);font-size:11px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.tile{min-height:88px;text-align:left;color:#fff;font:inherit;cursor:pointer}.tile .ico{font-size:23px}.tile b{display:block;margin-top:7px}.tile small{color:var(--muted)}
+button{border:0;cursor:pointer}.primary{background:var(--red);color:#fff;padding:12px 16px;border-radius:12px;font-weight:800}.secondary{background:#292929;color:#fff;padding:10px 13px;border-radius:11px;font-weight:700}
+.page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.case{background:linear-gradient(145deg,#251010,#141414);border:1px solid #542020;border-radius:16px;padding:15px;min-height:145px}.case .emoji{font-size:36px}.case h3{margin:8px 0 3px;font-size:15px}.case p{margin:0 0 12px;color:#aaa;font-size:12px}
+.character{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px;text-align:center}.character .emoji{font-size:38px}.character b{display:block;margin:7px 0 3px}.rarity{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#ff7777}
+.task{display:flex;align-items:center;gap:12px;margin-bottom:9px}.task .grow{flex:1}.task b{font-size:13px}.task small{display:block;color:var(--muted);margin-top:3px}
+.profile{text-align:center;padding:25px 15px}.avatar{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:#351111;border:2px solid var(--red);font-size:32px;margin:0 auto 12px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#101010ed;border-top:1px solid #292929;display:flex;justify-content:center;padding:9px 6px calc(9px + env(safe-area-inset-bottom));backdrop-filter:blur(12px);z-index:5}
+nav button{background:none;color:#888;flex:1;max-width:100px;font-size:10px;font-weight:700;padding:5px 0}nav button span{display:block;font-size:20px;margin-bottom:3px}nav button.active{color:#ff4242}
+.notice{font-size:11px;color:#777;line-height:1.5;margin-top:18px}.empty{grid-column:1/-1;text-align:center;padding:25px;color:#999;background:var(--panel);border-radius:15px}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo">HEADLESS<span> BATTLE</span></div><div class="balance">🪙 <span id="coins">500</span></div></header>
+
+<section id="home" class="page active">
+<div class="hero"><div class="eyebrow">АРЕНА ОТКРЫТА</div><h1>СОБЕРИ СВОЮ<br>КОЛЛЕКЦИЮ</h1><p>Открывай кейсы, находи редких персонажей и поднимайся в рейтинге.</p></div>
+<div class="stats">
+<div class="stat"><strong id="ownedCount">0</strong><small>Персонажей</small></div>
+<div class="stat"><strong>1</strong><small>Уровень</small></div>
+<div class="stat"><strong id="wins">0</strong><small>Побед</small></div>
+</div>
+<div class="section-head"><h2>Быстрый доступ</h2><span class="muted">ИГРА</span></div>
+<div class="tiles">
+<button class="tile" onclick="showPage('cases')"><span class="ico">📦</span><b>Открыть кейсы</b><small>Найди персонажа</small></button>
+<button class="tile" onclick="showPage('collection')"><span class="ico">🧩</span><b>Коллекция</b><small>Твои персонажи</small></button>
+<button class="tile" onclick="showPage('tasks')"><span class="ico">🎯</span><b>Задания</b><small>Получи монеты</small></button>
+<button class="tile" onclick="showPage('profile')"><span class="ico">👤</span><b>Профиль</b><small>Твоя статистика</small></button>
+</div>
+</section>
+
+<section id="cases" class="page">
+<div class="section-head"><h2>Кейсы</h2><span class="muted">ЗА ИГРОВЫЕ МОНЕТЫ</span></div>
+<div class="grid">
+<div class="case"><div class="emoji">🎁</div><h3>Обычный кейс</h3><p>Случайный персонаж</p><button class="primary" onclick="openCase('Обычный кейс',100)">Открыть · 100 🪙</button></div>
+<div class="case"><div class="emoji">🔥</div><h3>Красный кейс</h3><p>Повышенный шанс редкости</p><button class="primary" onclick="openCase('Красный кейс',250)">Открыть · 250 🪙</button></div>
+</div>
+<div id="caseResult" class="card" style="display:none;margin-top:12px;text-align:center"></div>
+<p class="notice">Кейсы в прототипе открываются только за виртуальные игровые монеты. Они не имеют денежной стоимости.</p>
+</section>
+
+<section id="collection" class="page">
+<div class="section-head"><h2>Моя коллекция</h2><span class="muted" id="collectionCount">0 персонажей</span></div>
+<div id="collectionGrid" class="grid"></div>
+</section>
+
+<section id="tasks" class="page">
+<div class="section-head"><h2>Задания</h2><span class="muted">НАГРАДЫ</span></div>
+<div class="card task"><div style="font-size:25px">👋</div><div class="grow"><b>Зайти в игру</b><small>Награда: 50 монет</small></div><button class="secondary" id="dailyBtn" onclick="claimDaily()">Забрать</button></div>
+<div class="card task"><div style="font-size:25px">📦</div><div class="grow"><b>Открой первый кейс</b><small>Награда: 75 монет</small></div><button class="secondary" id="firstBtn" onclick="claimFirst()">Забрать</button></div>
+</section>
+
+<section id="profile" class="page">
+<div class="card profile"><div class="avatar">👤</div><h2 id="playerName">Игрок</h2><div class="muted">Участник HEADLESS BATTLE</div></div>
+<div class="stats">
+<div class="stat"><strong id="profileCoins">500</strong><small>Монеты</small></div>
+<div class="stat"><strong id="profileChars">0</strong><small>Персонажи</small></div>
+<div class="stat"><strong id="profileWins">0</strong><small>Победы</small></div>
+</div>
+<p class="notice">Это демонстрационный профиль. В полной версии имя и данные будут загружаться из Telegram, а прогресс — храниться на сервере.</p>
+</section>
+</div>
+<nav>
+<button class="active" data-page="home" onclick="showPage('home')"><span>⌂</span>Главная</button>
+<button data-page="cases" onclick="showPage('cases')"><span>📦</span>Кейсы</button>
+<button data-page="collection" onclick="showPage('collection')"><span>🧩</span>Коллекция</button>
+<button data-page="tasks" onclick="showPage('tasks')"><span>🎯</span>Задания</button>
+<button data-page="profile" onclick="showPage('profile')"><span>👤</span>Профиль</button>
+</nav>
+<script>
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();if(tg.initDataUnsafe?.user){document.getElementById('playerName').textContent=tg.initDataUnsafe.user.first_name||'Игрок';}}
+const pool=[
+{name:'Капучино Ассасино',emoji:'☕',rarity:'Обычный'},
+{name:'Тралалеро Тралала',emoji:'🦈',rarity:'Редкий'},
+{name:'Бомбардиро Крокодило',emoji:'🐊',rarity:'Редкий'},
+{name:'Балерина Капучина',emoji:'🩰',rarity:'Эпический'},
+{name:'Тунг Тунг Сахур',emoji:'🪵',rarity:'Эпический'},
+{name:'Трипи Тропи',emoji:'🦐',rarity:'Легендарный'}
+];
+let state={coins:500,owned:[],wins:0,daily:false,first:false,opened:0};
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));}
+function render(){
+document.getElementById('coins').textContent=state.coins;
+document.getElementById('profileCoins').textContent=state.coins;
+document.getElementById('ownedCount').textContent=state.owned.length;
+document.getElementById('profileChars').textContent=state.owned.length;
+document.getElementById('profileWins').textContent=state.wins;
+document.getElementById('wins').textContent=state.wins;
+document.getElementById('collectionCount').textContent=state.owned.length+' персонажей';
+document.getElementById('dailyBtn').textContent=state.daily?'Получено':'Забрать';
+document.getElementById('dailyBtn').disabled=state.daily;
+document.getElementById('firstBtn').textContent=state.first?'Получено':'Забрать';
+document.getElementById('firstBtn').disabled=state.first||state.opened===0;
+const grid=document.getElementById('collectionGrid');
+grid.innerHTML=state.owned.length?state.owned.map(c=>`<div class="character"><div class="emoji">${c.emoji}</div><b>${c.name}</b><span class="rarity">${c.rarity}</span></div>`).join(''):'<div class="empty">Пока пусто. Открой первый кейс! 📦</div>';
+}
+function openCase(label,cost){
+if(state.coins<cost){alert('Недостаточно монет! Выполни задания.');return;}
+state.coins-=cost;state.opened++;
+let weights=label==='Красный кейс'?[0.1,0.2,0.2,0.25,0.2,0.05]:[0.35,0.25,0.2,0.1,0.08,0.02];
+let r=Math.random(),sum=0,index=0;for(let i=0;i<weights.length;i++){sum+=weights[i];if(r<=sum){index=i;break;}}
+const c=pool[index];state.owned.push(c);
+const box=document.getElementById('caseResult');box.style.display='block';box.innerHTML=`<div style="font-size:48px">${c.emoji}</div><b>Ты получил: ${c.name}</b><div class="rarity">${c.rarity}</div>`;
+render();
+}
+function claimDaily(){if(state.daily)return;state.daily=true;state.coins+=50;render();}
+function claimFirst(){if(state.first||!state.opened)return;state.first=true;state.coins+=75;render();}
+render();
+</script>
+</body></html>
